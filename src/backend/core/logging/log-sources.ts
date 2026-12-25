@@ -3,6 +3,7 @@ export const LogSource = {
   File: 'File',
   WhatsApp: 'WhatsApp',
   OakterRemote: 'OakterRemote',
+  Mqtt: 'Mqtt',
   Cron: 'Cron'
 } as const;
 

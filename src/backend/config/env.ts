@@ -36,7 +36,11 @@ export const envSchema = z.object({
   OAKTER_USERNAME: z.string().min(1).optional(),
   OAKTER_SESSION_ID: z.string().min(1).optional(),
   OAKTER_REMOTE_ID: z.string().min(1).optional(),
-  OAKTER_AUTH_TOKEN: z.string().min(1).optional()
+  OAKTER_AUTH_TOKEN: z.string().min(1).optional(),
+  MQTT_HOST: z.string().min(1).optional(),
+  MQTT_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  MQTT_USER_NAME: z.string().min(1).optional(),
+  MQTT_PASSWORD: z.string().min(1).optional()
 });
 
 export type Env = z.infer<typeof envSchema>;

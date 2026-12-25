@@ -17,6 +17,7 @@ import { EmandiOperation } from '../../modules/emandi/emandi.operations.js';
 import type { Logger } from '../logging/logger.js';
 import { OakterRemoteOperation } from '../../modules/oakterRemote/oakterRemote.operations.js';
 import { OakterRemoteService } from '../../modules/oakterRemote/oakterRemote.service.js';
+import { MqttService } from '../../modules/mqtt/mqtt.service.js';
 import { CronJobsService } from '../../modules/cronJobs/cronJobs.service.js';
 import { CronJobsOperation } from '../../modules/cronJobs/cronJobs.operations.js';
 import { ExpenseOperation } from '../../modules/expense/expense.operations.js';
@@ -42,6 +43,7 @@ export interface AppCradle {
   emandiOperation: EmandiOperation;
   oakterRemoteService: OakterRemoteService;
   oakterRemoteOperation: OakterRemoteOperation;
+  mqttService: MqttService;
   cronJobsService: CronJobsService;
   cronJobsOperation: CronJobsOperation;
   expenseService: ExpenseService;
@@ -74,6 +76,7 @@ export function buildContainer(config: Env, logger: Logger) {
     emandiOperation: asClass(EmandiOperation).singleton(),
     oakterRemoteService: asClass(OakterRemoteService).singleton(),
     oakterRemoteOperation: asClass(OakterRemoteOperation).singleton(),
+    mqttService: asClass(MqttService).singleton(),
     cronJobsService: asClass(CronJobsService).singleton(),
     cronJobsOperation: asClass(CronJobsOperation).singleton(),
     expenseService: asClass(ExpenseService).singleton(),

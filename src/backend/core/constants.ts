@@ -18,6 +18,15 @@ export const OakterRemote = {
   RequestTimeout: 30_000
 } as const;
 
+export const Mqtt = {
+  DefaultPort: 8883,
+  KeepAliveSeconds: 25,
+  ReconnectDelayMs: 5_000,
+  ConnectTimeoutMs: 10_000,
+  CommandTopic: 'devices/ir-blaster/Command',
+  DefaultIrFreqKhz: 38
+} as const;
+
 export const CronJobs = {
   CleanupSchedule: '0 1 * * *',
   StorageRetentionDays: 7,

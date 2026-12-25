@@ -48,3 +48,13 @@ export type OakterCatalogResponse = {
   Response: JsonValue;
   Status: boolean;
 };
+
+export type OakterCatalogCommand = {
+  Id: string | number;
+  IRCommand: string;
+};
+
+export type OakterCatalogRemote = {
+  Id: string | number;
+  CommandList: OakterCatalogCommand[];
+};
