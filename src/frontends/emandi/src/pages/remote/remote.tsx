@@ -42,9 +42,13 @@ type RemoteDevice = {
     CommandList: RemoteCommand[];
 };
 
+type RouteMode = "hivemq" | "oakter";
+
 type Status = {
     isConnected: boolean;
-}
+    mqttConnected?: boolean;
+    oakterConnected?: boolean;
+};
 
 type DeviceCategory = "airconditioner" | "speaker" | "projector" | "tv" | "generic";
 
@@ -134,7 +138,12 @@ const RemoteSkeleton = () => (
 
 export const RemotePage = () => {
     const [pressedCommandKey, setPressedCommandKey] = useState<string | null>(null);
-    const [connectionStatus, setConnectionStatus] = useState<"checking" | "connected" | "disconnected">("checking");
+    const [connectionState, setConnectionState] = useState<{ checking: boolean; mqttConnected: boolean; oakterConnected: boolean }>({
+        checking: true,
+        mqttConnected: false,
+        oakterConnected: false
+    });
+    const [routeOverride, setRouteOverride] = useState<RouteMode | null>(null);
     const [devices, setDevices] = useState<RemoteDevice[]>([]);
     const [isLoadingDevices, setIsLoadingDevices] = useState(true);
     const [isRefreshingDevices, setIsRefreshingDevices] = useState(false);
@@ -172,7 +181,7 @@ export const RemotePage = () => {
     }, []);
 
     const issueCommand = (commandId: string, remoteId: number | string) => {
-        fetch(Url.OakterRemoteCommand, { ...PostParams, body: JSON.stringify({ commandId, remoteId }) })
+        fetch(Url.OakterRemoteCommand, { ...PostParams, body: JSON.stringify({ commandId, remoteId, route: routeOverride ?? "auto" }) })
             .then(response => handleJsonResponse<string>(response))
             .catch(handleError);
     };
@@ -194,7 +203,7 @@ export const RemotePage = () => {
         repeatIntervalRef.current = window.setInterval(() => {
             playFeedback(true);
             issueCommand(commandId, remoteId);
-        }, 500);
+        }, 200);
     };
 
     const release = (commandKey: string) => {
@@ -283,11 +292,13 @@ export const RemotePage = () => {
             fetch(Url.OakterRemoteIsConnected)
                 .then(response => handleJsonResponse<Status>(response))
                 .then((json) => {
-                    const isConnected = Boolean(json?.isConnected);
-                    if (isMounted) setConnectionStatus(isConnected ? "connected" : "disconnected");
+                    if (!isMounted) return;
+                    const mqttConnected = Boolean(json?.mqttConnected);
+                    const oakterConnected = Boolean(json?.oakterConnected ?? (!json?.mqttConnected && json?.isConnected));
+                    setConnectionState({ checking: false, mqttConnected, oakterConnected });
                 })
                 .catch(() => {
-                    if (isMounted) setConnectionStatus("disconnected");
+                    if (isMounted) setConnectionState({ checking: false, mqttConnected: false, oakterConnected: false });
                 });
         };
 
@@ -298,6 +309,18 @@ export const RemotePage = () => {
             window.clearInterval(timerId);
         };
     }, []);
+
+    const effectiveRoute: RouteMode = routeOverride ?? (!connectionState.checking && !connectionState.mqttConnected && connectionState.oakterConnected ? "oakter" : "hivemq");
+
+    const activeConnection = (() => {
+        if (connectionState.checking) return { cls: "checking", label: "Checking" };
+        if (effectiveRoute === "hivemq") return connectionState.mqttConnected ? { cls: "hivemq", label: "HiveMQ" } : { cls: "disconnected", label: "Disconnected" };
+        return connectionState.oakterConnected ? { cls: "oakter", label: "Oakter" } : { cls: "disconnected", label: "Disconnected" };
+    })();
+
+    const toggleRouteMode = () => {
+        setRouteOverride(effectiveRoute === "hivemq" ? "oakter" : "hivemq");
+    };
 
     return (
         <Container className="remote-page">
@@ -322,13 +345,30 @@ export const RemotePage = () => {
                                 disabled={isRefreshingDevices}
                                 loading={isRefreshingDevices}
                                 onClick={syncDevices}
+                                aria-label="Sync devices"
+                                title="Sync devices"
                             >
                                 <RefreshCw size={16} aria-hidden />
-                                Refresh Devices
+                                Sync
                             </Button>
-                            <span className={`stat-value ${connectionStatus}`} aria-live="polite">
-                                {connectionStatus === "checking" ? "Checking" : connectionStatus === "connected" ? "Connected" : "Disconnected"}
+                            <span className={`stat-value ${activeConnection.cls}`} aria-live="polite" title={activeConnection.label}>
+                                <span className="stat-label">{activeConnection.label}</span>
                             </span>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={effectiveRoute === "hivemq"}
+                                aria-label={`Command route: ${effectiveRoute === "hivemq" ? "HiveMQ" : "Oakter"}`}
+                                className={`remote-route-toggle ${effectiveRoute}${routeOverride ? " manual" : ""}`}
+                                onClick={toggleRouteMode}
+                                title={routeOverride ? `Manual override (${effectiveRoute}) — resets on reload` : `Auto (${effectiveRoute}) — click to switch`}
+                            >
+                                <span className={`remote-route-label${effectiveRoute === "oakter" ? " active" : ""}`}>Oakter</span>
+                                <span className="remote-route-track" aria-hidden>
+                                    <span className="remote-route-thumb" />
+                                </span>
+                                <span className={`remote-route-label${effectiveRoute === "hivemq" ? " active" : ""}`}>HiveMQ</span>
+                            </button>
                         </div>
                     </div>
                     {isLoadingDevices ? <RemoteSkeleton /> : devices.map((device) => {

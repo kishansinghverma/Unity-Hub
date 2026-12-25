@@ -212,9 +212,21 @@
     box-shadow:
         0 4px 12px rgba(15, 23, 42, 0.05),
         inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-    font-size: 0.78rem;
-    font-weight: 700;
+    font-family: inherit !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
     line-height: 1;
+    white-space: nowrap;
+}
+
+.stat-value {
+    width: 136px;
+}
+
+.stat-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
@@ -236,6 +248,7 @@
 }
 
 .stat-value::before {
+    flex-shrink: 0;
     width: 8px;
     height: 8px;
     content: "";
@@ -250,10 +263,80 @@
     box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1), 0 0 12px rgba(245, 158, 11, 0.4);
 }
 
+.stat-value.oakter::before {
+    background: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12), 0 0 12px rgba(59, 130, 246, 0.42);
+}
+
 .stat-value.disconnected::before {
     background: #ef4444;
     box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
     animation: none;
+}
+
+.remote-route-toggle {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 9px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.remote-route-toggle:hover {
+    border-color: rgba(15, 23, 42, 0.24);
+}
+
+.remote-route-label {
+    opacity: 0.55;
+    transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.remote-route-label.active {
+    opacity: 1;
+    color: #0f172a;
+}
+
+.remote-route-track {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #3b82f6;
+    transition: background 0.2s ease;
+}
+
+.remote-route-toggle.hivemq .remote-route-track {
+    background: #10b981;
+}
+
+.remote-route-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+    transition: transform 0.2s ease;
+}
+
+.remote-route-toggle.hivemq .remote-route-thumb {
+    transform: translateX(16px);
 }
 
 @keyframes remote-status-pulse {
@@ -451,7 +534,21 @@
 
     .remote-page-actions {
         width: 100%;
+        gap: 0.45rem;
         justify-content: space-between;
+    }
+
+    .remote-refresh-button.ui.button,
+    .remote-route-toggle {
+        flex-shrink: 0;
+        padding: 9px 10px !important;
+    }
+
+    .stat-value {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        padding: 9px 10px !important;
     }
 
     .remote-device-section {
@@ -497,8 +594,11 @@
     }
 
     .remote-refresh-button.ui.button,
+    .remote-route-toggle,
     .stat-value {
+        flex: none;
         width: 100%;
+        justify-content: center;
     }
 }
 

@@ -24,6 +24,7 @@ export const Mqtt = {
   ReconnectDelayMs: 5_000,
   ConnectTimeoutMs: 10_000,
   CommandTopic: 'devices/ir-blaster/Command',
+  StatusTopic: 'devices/ir-blaster/health/status',
   DefaultIrFreqKhz: 38
 } as const;
 
