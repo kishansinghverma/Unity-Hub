@@ -14,6 +14,7 @@ export class MqttService {
 
   private socket: tls.TLSSocket | null = null;
   private connected = false;
+  private deviceOnline = false;
   private connectPromise: Promise<void> | null = null;
   private keepAliveTimer: NodeJS.Timeout | null = null;
   private reconnectTimer: NodeJS.Timeout | null = null;
@@ -23,6 +24,8 @@ export class MqttService {
     this.logger = logger.for(LogSource.Mqtt);
     if (this.hasConfig()) void this.ensureConnected().catch(() => undefined);
   }
+
+  isDeviceOnline = (): boolean => this.connected && this.deviceOnline;
 
   publish = async (topic: string, message: string): Promise<void> => {
     await this.ensureConnected();
@@ -87,11 +90,14 @@ export class MqttService {
             }
             this.connected = true;
             this.startKeepAlive();
+            this.subscribeStatus(sock);
             this.logger.info(`Connected to MQTT broker (${host})`);
             if (!settled) {
               settled = true;
               resolve();
             }
+          } else if (parsed.packetType === 3) {
+            this.handlePublish(parsed.body);
           }
         }
       });
@@ -105,12 +111,29 @@ export class MqttService {
       sock.on('close', () => {
         clearTimeout(timeout);
         this.connected = false;
+        this.deviceOnline = false;
         if (this.socket === sock) this.socket = null;
         this.stopKeepAlive();
         if (!settled) fail('MQTT socket closed before CONNACK');
         this.scheduleReconnect();
       });
     });
+
+  private subscribeStatus = (sock: tls.TLSSocket): void => {
+    const packetId = Buffer.from([0x00, 0x01]);
+    const body = Buffer.concat([packetId, this.encodeString(Mqtt.StatusTopic), Buffer.from([0x00])]);
+    sock.write(this.encodePacket(0x82, body));
+  };
+
+  private handlePublish = (body: Buffer): void => {
+    if (body.length < 2) return;
+    const topicLength = body.readUInt16BE(0);
+    if (body.length < 2 + topicLength) return;
+    const topic = body.subarray(2, 2 + topicLength).toString('utf8');
+    if (topic !== Mqtt.StatusTopic) return;
+    const message = body.subarray(2 + topicLength).toString('utf8').trim();
+    this.deviceOnline = message === 'online';
+  };
 
   private readPacket = (): { packetType: number; body: Buffer } | null => {
     const firstByte = this.rxBuffer[0];

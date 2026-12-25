@@ -1,8 +1,17 @@
 import type { JsonValue } from '../../shared/types/json.js';
 
+export type OakterRouteMode = 'hivemq' | 'oakter';
+
 export type OakterCommandRequest = {
   commandId: string;
   remoteId: string | number;
+  route?: OakterRouteMode;
+};
+
+export type OakterStatusResponse = {
+  isConnected: boolean;
+  mqttConnected: boolean;
+  oakterConnected: boolean;
 };
 
 export type OakterConnectionResponse = {

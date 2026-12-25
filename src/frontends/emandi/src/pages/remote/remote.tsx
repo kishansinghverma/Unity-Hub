@@ -180,8 +180,10 @@ export const RemotePage = () => {
             .finally(() => setIsLoadingDevices(false));
     }, []);
 
+    const effectiveRoute: RouteMode = routeOverride ?? (!connectionState.checking && !connectionState.mqttConnected && connectionState.oakterConnected ? "oakter" : "hivemq");
+
     const issueCommand = (commandId: string, remoteId: number | string) => {
-        fetch(Url.OakterRemoteCommand, { ...PostParams, body: JSON.stringify({ commandId, remoteId, route: routeOverride ?? "auto" }) })
+        fetch(Url.OakterRemoteCommand, { ...PostParams, body: JSON.stringify({ commandId, remoteId, route: effectiveRoute }) })
             .then(response => handleJsonResponse<string>(response))
             .catch(handleError);
     };
@@ -309,8 +311,6 @@ export const RemotePage = () => {
             window.clearInterval(timerId);
         };
     }, []);
-
-    const effectiveRoute: RouteMode = routeOverride ?? (!connectionState.checking && !connectionState.mqttConnected && connectionState.oakterConnected ? "oakter" : "hivemq");
 
     const activeConnection = (() => {
         if (connectionState.checking) return { cls: "checking", label: "Checking" };
